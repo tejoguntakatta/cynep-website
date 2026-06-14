@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Cynep products — CynepShield, CynepFlow and CynepLens. Software we built and ship ourselves." />
+<title>Products — Cynep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <div class="container nav-row">
+    <a href="index.html" class="logo">
+      <span class="logo-mark">C</span>
+      <span>Cynep</span>
+    </a>
+    <nav>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="products.html" class="active">Products</a></li>
+        <li><a href="apps.html">Mobile Apps</a></li>
+        <li><a href="process.html">Process</a></li>
+      </ul>
+    </nav>
+    <a href="#contact" class="nav-cta">Get a quote</a>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Menu"><span></span></button>
+  </div>
+</header>
+
+<!-- PAGE HEADER -->
+<section class="page-header">
+  <div class="container page-header-grid">
+    <div>
+      <div class="breadcrumbs">
+        <a href="index.html">Home</a>
+        <span class="sep">/</span>
+        <span class="current">Products</span>
+      </div>
+      <h1>Software we built<br />and <em>ship ourselves.</em></h1>
+    </div>
+    <p class="lead">
+      A handful of internal tools we've productized — each one solving a
+      problem we hit on real client engagements before turning it into a
+      product.
+    </p>
+  </div>
+</section>
+
+<!-- PRODUCTS GRID -->
+<section class="products">
+  <div class="container">
+    <div class="product-grid">
+      <div class="pr-card">
+        <span class="badge">SaaS</span>
+        <div class="icon-tile">Cs</div>
+        <h3>CynepShield</h3>
+        <p>Cloud security posture management. Continuously scans AWS, Azure and GCP for drift, misconfig and IAM risks.</p>
+        <div class="pr-tags"><span>AWS</span><span>Azure</span><span>GCP</span><span>SOC 2</span></div>
+      </div>
+      <div class="pr-card">
+        <span class="badge">Platform</span>
+        <div class="icon-tile">Cf</div>
+        <h3>CynepFlow</h3>
+        <p>Internal developer portal that turns CI/CD, infra requests and on-call into a single self-serve workflow.</p>
+        <div class="pr-tags"><span>Kubernetes</span><span>Terraform</span><span>GitOps</span></div>
+      </div>
+      <div class="pr-card">
+        <span class="badge">AI</span>
+        <div class="icon-tile">Cl</div>
+        <h3>CynepLens</h3>
+        <p>Observability copilot. Reads your logs, traces and metrics and tells you what broke — in plain English.</p>
+        <div class="pr-tags"><span>LLM</span><span>OpenTelemetry</span><span>RAG</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT DETAILS -->
+<section style="background: var(--paper);">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Inside the suite</div>
+        <h2 class="display section-title">What each product<br />actually does.</h2>
+      </div>
+      <p class="section-lead">
+        A closer look at the capabilities under the hood. All three integrate with the same Cynep control plane.
+      </p>
+    </div>
+
+    <div class="detail-card">
+      <div class="side">
+        <div class="ico-block">Cs</div>
+        <h3>CynepShield</h3>
+        <p class="lead-text">Cloud security posture, continuous. Find misconfig before someone else does.</p>
+        <span style="font-size:12px; color: var(--muted); font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">SaaS · From $499/mo</span>
+      </div>
+      <div>
+        <h4>Capabilities</h4>
+        <ul class="feature-list">
+          <li>Multi-cloud asset inventory</li>
+          <li>CIS, NIST and CSA benchmarks</li>
+          <li>IAM &amp; over-privilege detection</li>
+          <li>Drift detection across IaC</li>
+          <li>Audit-ready evidence export</li>
+          <li>Slack &amp; PagerDuty alerts</li>
+          <li>SOC 2 / ISO 27001 mapping</li>
+          <li>API &amp; webhook integrations</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <div class="side">
+        <div class="ico-block">Cf</div>
+        <h3>CynepFlow</h3>
+        <p class="lead-text">An internal developer portal that turns infrastructure into a self-serve product.</p>
+        <span style="font-size:12px; color: var(--muted); font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">Platform · Per-seat pricing</span>
+      </div>
+      <div>
+        <h4>Capabilities</h4>
+        <ul class="feature-list">
+          <li>Service catalog &amp; ownership</li>
+          <li>Self-serve environment provisioning</li>
+          <li>Golden-path templates</li>
+          <li>CI/CD pipeline insights</li>
+          <li>Cost &amp; reliability scorecards</li>
+          <li>On-call rotation management</li>
+          <li>GitOps-native deployments</li>
+          <li>SSO &amp; RBAC out of the box</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <div class="side">
+        <div class="ico-block">Cl</div>
+        <h3>CynepLens</h3>
+        <p class="lead-text">Plain-English observability — ask what broke, get a real answer with citations.</p>
+        <span style="font-size:12px; color: var(--muted); font-weight:600; letter-spacing:0.06em; text-transform:uppercase;">AI · Usage-based</span>
+      </div>
+      <div>
+        <h4>Capabilities</h4>
+        <ul class="feature-list">
+          <li>Natural-language queries</li>
+          <li>Multi-source correlation</li>
+          <li>Anomaly detection &amp; root cause</li>
+          <li>OpenTelemetry-native</li>
+          <li>Incident timeline auto-generation</li>
+          <li>Post-mortem assistant</li>
+          <li>Citations to raw logs &amp; traces</li>
+          <li>Private deployment option</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="container" id="contact">
+  <div class="cta-banner">
+    <div>
+      <h2>Want a closer look<br /><em>at any of these?</em></h2>
+      <p>We run live walkthroughs every Thursday. Tell us which product, and we'll send a calendar link.</p>
+    </div>
+    <div class="cta-actions">
+      <a href="mailto:hello@cynep.com" class="btn btn-light">Book a demo</a>
+      <a href="index.html#contact" class="btn" style="background: var(--ink); color: var(--cream);">Talk to sales</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="logo"><span class="logo-mark">C</span><span>Cynep</span></div>
+        <p>Cloud, DevOps and AI/ML engineering for teams that care how the system behaves under load.</p>
+      </div>
+      <div class="foot-col">
+        <h5>Services</h5>
+        <ul>
+          <li><a href="services.html">Cloud &amp; DevOps</a></li>
+          <li><a href="services.html">AI &amp; ML</a></li>
+          <li><a href="services.html">Platform Engineering</a></li>
+          <li><a href="services.html">Security &amp; Compliance</a></li>
+          <li><a href="services.html">Data &amp; Analytics</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Products</h5>
+        <ul>
+          <li><a href="products.html">CynepShield</a></li>
+          <li><a href="products.html">CynepFlow</a></li>
+          <li><a href="products.html">CynepLens</a></li>
+          <li><a href="apps.html">CynepPay</a></li>
+          <li><a href="apps.html">CynepWatch</a></li>
+        </ul>
+      </div>
+      <div class="foot-col">
+        <h5>Company</h5>
+        <ul>
+          <li><a href="index.html#about">About</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="process.html">Process</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Privacy</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <div>© 2026 Cynep Technologies · hello@cynep.com · 123 Engineering Way, Suite 200</div>
+      <div class="socials">
+        <a href="#" aria-label="LinkedIn"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14M8.339 18v-8.59H5.667V18h2.672zM7.003 8.275a1.546 1.546 0 1 0 0-3.092 1.546 1.546 0 0 0 0 3.092zM18 18v-4.706c0-2.474-1.336-3.628-3.117-3.628-1.438 0-2.085.79-2.446 1.345v-1.156H9.764C9.798 10.6 9.764 18 9.764 18h2.673v-4.797c0-.24.017-.48.088-.652.193-.48.633-.978 1.372-.978.967 0 1.354.737 1.354 1.818V18H18z"/></svg></a>
+        <a href="#" aria-label="GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.4 3-.405 1.02.005 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
+        <a href="#" aria-label="X"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const nav = document.getElementById('nav');
+  const toggle = document.getElementById('nav-toggle');
+  toggle.addEventListener('click', () => nav.classList.toggle('open'));
+  document.querySelectorAll('.nav-links a, .nav-cta').forEach(link => {
+    link.addEventListener('click', () => nav.classList.remove('open'));
+  });
+</script>
+
+</body>
+</html>

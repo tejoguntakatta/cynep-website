@@ -1,0 +1,15 @@
+.DS_Store
+Thumbs.db
+node_modules/
+.parcel-cache/
+dist/
+.cache/
+*.log
+.env
+.env.local
+
+# CCD/Claude session metadata
+.claude/
+
+# Old single-file backup of the site (kept locally, not versioned)
+cynep-site.html
