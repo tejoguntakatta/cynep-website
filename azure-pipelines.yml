@@ -1,0 +1,280 @@
+# ──────────────────────────────────────────────────────────────────────────────
+# Cynep website — Azure DevOps multi-stage pipeline
+#
+# Stages:
+#   1. Validate    HTML lint / Terraform fmt + validate
+#   2. Plan        terraform plan, publish plan as artifact
+#   3. Apply       terraform apply (manual approval on `production` env)
+#   4. Deploy      sync site files to $web container, purge CDN cache
+#
+# Required service connection:
+#   - `cynep-azure`           ARM service connection to your Azure subscription
+#
+# Required variable group `cynep-prod` (Pipelines → Library):
+#   - TF_STATE_RG             Resource group of the tfstate storage
+#   - TF_STATE_STORAGE        Name of the tfstate storage account
+#   - TF_STATE_CONTAINER      Blob container (typically `tfstate`)
+#   - TF_STATE_KEY            State file key (e.g. cynep-website.tfstate)
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+trigger:
+  batch: true
+  branches:
+    include:
+      - main
+  paths:
+    exclude:
+      - README.md
+      - AZURE.md
+      - .gitignore
+
+pr:
+  branches:
+    include:
+      - main
+
+variables:
+  - group: cynep-prod
+  - name: azureServiceConnection
+    value: 'cynep-azure'
+  - name: terraformVersion
+    value: '1.10.3'
+  - name: terraformWorkingDir
+    value: '$(System.DefaultWorkingDirectory)/infra'
+
+stages:
+
+  # ────────────────────────── 1. VALIDATE ──────────────────────────
+  - stage: Validate
+    displayName: 'Validate'
+    jobs:
+      - job: lint
+        displayName: 'Lint site + Terraform'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - checkout: self
+
+          - script: |
+              set -e
+              sudo apt-get update -qq
+              sudo apt-get install -y libxml2-utils > /dev/null
+              echo "Checking HTML files..."
+              for f in *.html; do
+                echo "  $f"
+                xmllint --html --noout "$f" 2>&1 | grep -v "Tag svg invalid" | grep -v "^$" || true
+              done
+            displayName: 'HTML lint'
+
+          - task: TerraformInstaller@1
+            displayName: 'Install Terraform $(terraformVersion)'
+            inputs:
+              terraformVersion: $(terraformVersion)
+
+          - script: |
+              terraform fmt -check -recursive
+            workingDirectory: '$(terraformWorkingDir)'
+            displayName: 'terraform fmt -check'
+
+          - script: |
+              terraform init -backend=false
+              terraform validate
+            workingDirectory: '$(terraformWorkingDir)'
+            displayName: 'terraform validate'
+
+  # ────────────────────────── 2. PLAN ──────────────────────────────
+  - stage: Plan
+    displayName: 'Terraform Plan'
+    dependsOn: Validate
+    condition: succeeded()
+    jobs:
+      - job: plan
+        displayName: 'terraform plan'
+        pool:
+          vmImage: 'ubuntu-latest'
+        steps:
+          - checkout: self
+
+          - task: TerraformInstaller@1
+            inputs:
+              terraformVersion: $(terraformVersion)
+
+          - task: TerraformTaskV4@4
+            displayName: 'terraform init'
+            inputs:
+              provider: 'azurerm'
+              command: 'init'
+              workingDirectory: '$(terraformWorkingDir)'
+              backendServiceArm: '$(azureServiceConnection)'
+              backendAzureRmResourceGroupName: '$(TF_STATE_RG)'
+              backendAzureRmStorageAccountName: '$(TF_STATE_STORAGE)'
+              backendAzureRmContainerName: '$(TF_STATE_CONTAINER)'
+              backendAzureRmKey: '$(TF_STATE_KEY)'
+
+          - task: TerraformTaskV4@4
+            displayName: 'terraform plan'
+            inputs:
+              provider: 'azurerm'
+              command: 'plan'
+              commandOptions: '-out=tfplan -input=false'
+              workingDirectory: '$(terraformWorkingDir)'
+              environmentServiceNameAzureRM: '$(azureServiceConnection)'
+
+          - publish: '$(terraformWorkingDir)/tfplan'
+            artifact: tfplan
+            displayName: 'Publish plan artifact'
+
+  # ────────────────────────── 3. APPLY ─────────────────────────────
+  - stage: Apply
+    displayName: 'Terraform Apply'
+    dependsOn: Plan
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: apply
+        displayName: 'terraform apply'
+        environment: 'production'    # add an approval check on this environment in ADO UI
+        pool:
+          vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - download: current
+                  artifact: tfplan
+
+                - script: |
+                    mkdir -p $(terraformWorkingDir)
+                    cp $(Pipeline.Workspace)/tfplan/tfplan $(terraformWorkingDir)/tfplan
+                  displayName: 'Stage plan file'
+
+                - task: TerraformInstaller@1
+                  inputs:
+                    terraformVersion: $(terraformVersion)
+
+                - task: TerraformTaskV4@4
+                  displayName: 'terraform init'
+                  inputs:
+                    provider: 'azurerm'
+                    command: 'init'
+                    workingDirectory: '$(terraformWorkingDir)'
+                    backendServiceArm: '$(azureServiceConnection)'
+                    backendAzureRmResourceGroupName: '$(TF_STATE_RG)'
+                    backendAzureRmStorageAccountName: '$(TF_STATE_STORAGE)'
+                    backendAzureRmContainerName: '$(TF_STATE_CONTAINER)'
+                    backendAzureRmKey: '$(TF_STATE_KEY)'
+
+                - task: TerraformTaskV4@4
+                  displayName: 'terraform apply (from plan)'
+                  inputs:
+                    provider: 'azurerm'
+                    command: 'apply'
+                    commandOptions: 'tfplan'
+                    workingDirectory: '$(terraformWorkingDir)'
+                    environmentServiceNameAzureRM: '$(azureServiceConnection)'
+
+                - task: AzureCLI@2
+                  displayName: 'Capture terraform outputs'
+                  name: tfout
+                  inputs:
+                    azureSubscription: '$(azureServiceConnection)'
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    workingDirectory: '$(terraformWorkingDir)'
+                    inlineScript: |
+                      set -e
+                      RG=$(terraform output -raw resource_group_name)
+                      STORAGE=$(terraform output -raw storage_account_name)
+                      CDN_PROFILE=$(terraform output -raw cdn_profile_name)
+                      CDN_ENDPOINT=$(terraform output -raw cdn_endpoint_name)
+                      SITE_URL=$(terraform output -raw cdn_endpoint_url)
+                      echo "##vso[task.setvariable variable=resourceGroupName;isOutput=true]$RG"
+                      echo "##vso[task.setvariable variable=storageAccountName;isOutput=true]$STORAGE"
+                      echo "##vso[task.setvariable variable=cdnProfileName;isOutput=true]$CDN_PROFILE"
+                      echo "##vso[task.setvariable variable=cdnEndpointName;isOutput=true]$CDN_ENDPOINT"
+                      echo "##vso[task.setvariable variable=siteUrl;isOutput=true]$SITE_URL"
+
+  # ────────────────────────── 4. DEPLOY ────────────────────────────
+  - stage: Deploy
+    displayName: 'Deploy site'
+    dependsOn: Apply
+    condition: succeeded()
+    variables:
+      resourceGroupName: $[ stageDependencies.Apply.apply.outputs['apply.tfout.resourceGroupName'] ]
+      storageAccountName: $[ stageDependencies.Apply.apply.outputs['apply.tfout.storageAccountName'] ]
+      cdnProfileName:    $[ stageDependencies.Apply.apply.outputs['apply.tfout.cdnProfileName'] ]
+      cdnEndpointName:   $[ stageDependencies.Apply.apply.outputs['apply.tfout.cdnEndpointName'] ]
+      siteUrl:           $[ stageDependencies.Apply.apply.outputs['apply.tfout.siteUrl'] ]
+    jobs:
+      - deployment: deploy
+        displayName: 'Upload + purge CDN'
+        environment: 'production'
+        pool:
+          vmImage: 'ubuntu-latest'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - task: AzureCLI@2
+                  displayName: 'Upload site files to $web container'
+                  inputs:
+                    azureSubscription: '$(azureServiceConnection)'
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -e
+                      ACCOUNT="$(storageAccountName)"
+                      RG="$(resourceGroupName)"
+                      KEY=$(az storage account keys list \
+                        --account-name "$ACCOUNT" \
+                        --resource-group "$RG" \
+                        --query "[0].value" -o tsv)
+
+                      echo "Uploading site files to https://$ACCOUNT.blob.core.windows.net/\$web ..."
+
+                      # HTML pages
+                      az storage blob upload-batch \
+                        --account-name "$ACCOUNT" \
+                        --account-key "$KEY" \
+                        --destination '$web' \
+                        --source "$(Build.SourcesDirectory)" \
+                        --pattern "*.html" \
+                        --overwrite \
+                        --content-cache "no-cache" \
+                        --content-type "text/html; charset=utf-8"
+
+                      # CSS
+                      az storage blob upload-batch \
+                        --account-name "$ACCOUNT" \
+                        --account-key "$KEY" \
+                        --destination '$web' \
+                        --source "$(Build.SourcesDirectory)" \
+                        --pattern "*.css" \
+                        --overwrite \
+                        --content-type "text/css; charset=utf-8"
+
+                - task: AzureCLI@2
+                  displayName: 'Purge CDN cache'
+                  inputs:
+                    azureSubscription: '$(azureServiceConnection)'
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      set -e
+                      az cdn endpoint purge \
+                        --resource-group "$(resourceGroupName)" \
+                        --profile-name  "$(cdnProfileName)" \
+                        --name          "$(cdnEndpointName)" \
+                        --content-paths '/*' \
+                        --no-wait
+
+                - script: |
+                    echo "##vso[task.complete result=Succeeded;]Site deployed to $(siteUrl)"
+                    echo ""
+                    echo "  Site URL: $(siteUrl)"
+                    echo ""
+                  displayName: 'Print site URL'

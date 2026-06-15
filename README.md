@@ -40,6 +40,10 @@ Then visit <http://localhost:8000>.
 
 In repo settings → Pages → set source to `main` branch, root folder. The site will be live at `https://<your-username>.github.io/cynep-website/`.
 
+## Deploying to Azure (Storage + CDN, via Terraform + Azure DevOps)
+
+Full CI/CD pipeline lives in [`azure-pipelines.yml`](azure-pipelines.yml); infrastructure-as-code lives in [`infra/`](infra/). See **[AZURE.md](AZURE.md)** for the full setup guide (bootstrap, service connections, variable groups, pipeline wiring).
+
 ## Customizing
 
 - **Brand colors / radius / spacing**: edit the `:root` CSS variables at the top of [`styles.css`](styles.css).

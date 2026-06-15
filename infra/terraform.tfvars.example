@@ -1,0 +1,14 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is gitignored.
+
+project_name = "cynep"
+environment  = "prod"
+location     = "eastus"
+
+# Optional — point a CNAME at the CDN endpoint first, then set this.
+# custom_domain = "www.cynep.com"
+
+tags = {
+  project    = "cynep-website"
+  managed_by = "terraform"
+  owner      = "platform"
+}

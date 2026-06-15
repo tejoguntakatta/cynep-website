@@ -13,3 +13,19 @@ dist/
 
 # Old single-file backup of the site (kept locally, not versioned)
 cynep-site.html
+
+# Terraform — local state, plans, secrets
+**/.terraform/
+**/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+terraform.tfvars
+*.auto.tfvars
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
